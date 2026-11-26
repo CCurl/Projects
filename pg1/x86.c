@@ -59,10 +59,10 @@ void initVM() {
 }
 
 static void    s1(int32_t a, int32_t v) { vm[a-memBase] = (v&0xff); }
-static void    s2(int32_t a, int32_t v) { *(int16_t*)(&vm[a-memBase]) = (v&0xffff); }
+//static void    s2(int32_t a, int32_t v) { *(int16_t*)(&vm[a-memBase]) = (v&0xffff); }
 static void    s4(int32_t a, int32_t v) { *(int32_t*)(&vm[a-memBase]) = v; }
 static int32_t f1(int32_t a) { return vm[a-memBase]; }
-static int32_t f2(int32_t a) { return *(int16_t*)(&vm[a-memBase]); }
+//static int32_t f2(int32_t a) { return *(int16_t*)(&vm[a-memBase]); }
 static int32_t f4(int32_t a) { return *(int32_t*)(&vm[a-memBase]); }
 static int32_t ip4() { int32_t x = f4(ip); ip += 4; return x; }
 
@@ -95,7 +95,7 @@ void op06() { uOP(); }
 void op07() { uOP(); }
 void op08() { uOP(); }
 void op09() { toModRM(); // OR
-    if (modrm.val == 0xd8) { DBG("AND EBX"); EAX |= EBX; }
+    if (modrm.val == 0xd8) { DBG("OR EAX, EBX"); EAX |= EBX; }
 }
 void op0A() { uOP(); }
 void op0B() { uOP(); }
@@ -226,7 +226,12 @@ void op80() { uOP(); }
 void op81() { uOP(); }
 void op82() { uOP(); }
 void op83() { toModRM();
-    if (modrm.val == 0x45) { DBG1("MOV EAX #", f4(ip)); EAX += ip4(); }
+    if (modrm.val == 0x45) { // ADD dword [EBP+disp8], imm8
+        int32_t addr = EBP + (int8_t)f1(ip++);
+        int32_t imm = (int8_t)f1(ip++);
+        DBG("ADD [EBP+x], #");
+        s4(addr, f4(addr) + imm);
+    }
     else if (modrm.val == 0xc5) { DBG1("ADD EBP #", f1(ip)); EBP += f1(ip++); }
     else if (modrm.val == 0xed) { DBG1("SUB EBP #", f1(ip)); EBP -= f1(ip++); }
 }
@@ -240,7 +245,7 @@ void op87() { toModRM();  // xchg reg1, reg2;
 }
 void op88() { uOP(); }
 void op89() { toModRM();
-    if (modrm.val == 0x45) { DBG("MOV [EBP+x], EAX"); s4(EBP+f1(ip++), EAX); }
+    if (modrm.val == 0x45) { DBG("MOV [EBP+x], EAX"); s4(EBP+(int8_t)f1(ip++), EAX); }
     else if (modrm.val == 0xc1) { DBG("MOV ECX, EAX"); ECX = EAX; }
     else if (modrm.val == 0xc2) { DBG("MOV EDX, EAX"); EDX = EAX; }
     else if (modrm.val == 0xc3) { DBG("MOV EBX, EAX"); EBX = EAX; }
@@ -251,7 +256,7 @@ void op89() { toModRM();
 }
 void op8A() { uOP(); }
 void op8B() { toModRM();
-    if (modrm.val == 0x45) { DBG("MOV EAX, [EBP+x]"); EAX = f4(EBP+f1(ip++)); }
+    if (modrm.val == 0x45) { DBG("MOV EAX, [EBP+x]"); EAX = f4(EBP+(int8_t)f1(ip++)); }
     // s4(EBP, EAX); ip += 2;
 }  // mov mem/reg to REG - 8B 45 00 - mov eax, [ebp]
 void op8C() { uOP(); }
@@ -415,9 +420,9 @@ void seeCPU() {
     GotoRC(13, 80); printf("  H: 0x%x/%d%s", here, here-memBase, clr);
     printf("\x1B[u"); // Restore cursor
 
-    if (BTWI(ip, 0, here)) {
-        y[0]++; // break here if wanted
-    }
+    //if (BTWI(ip, 0, here)) {
+    //    y[0]++; // break here if wanted
+    //}
 }
 
 void runCPU(uint32_t st) {
