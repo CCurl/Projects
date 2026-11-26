@@ -14,6 +14,6 @@ int main() {
 	int i;
 	set_first(values, 17);
 	i = 100*1000000;
-	while (i) { i--; }
+	// while (i) { i--; }
 	return 0;
 }

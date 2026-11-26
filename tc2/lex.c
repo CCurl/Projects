@@ -76,8 +76,8 @@ int next_ch() {
 }
 
 enum {
-    SYM_RETURN=1, SYM_IF, SYM_ELSE, SYM_WHILE, SYM_VOID, SYM_INT, SYM_CHAR,
-    SYM_ID, SYM_STR, TYPE_INT, TYPE_CHAR, TYPE_VOID
+    SYM_EOI, SYM_RETURN, SYM_IF, SYM_ELSE, SYM_WHILE, SYM_VOID, SYM_INT, SYM_CHAR,
+    SYM_ID, SYM_STR, SYM_INTVAL, SYM_CHARVAL, TYPE_INT, TYPE_CHAR, TYPE_VOID
 };
 
 char *key_words[] = { "", "return", "if", "else", "while", "void", "int", "char", NULL };
@@ -89,7 +89,7 @@ int get_sym() {
   while (BTWI(ch,1,32)) { next_ch(); }
   int c = ch;
   switch (ch) {
-      case EOF: return -1;
+      case EOF: return SYM_EOI;
       case '{': next_ch(); return c;
       case '}': next_ch(); return c;
       case '(': next_ch(); return c;
@@ -114,7 +114,7 @@ int get_sym() {
         if (isNum(ch)) {
             int_val = 0; /* missing overflow check */
             while (isNum(ch)) { int_val = int_val*10 + (ch - '0'); next_ch(); }
-            return SYM_INT;
+            return SYM_INTVAL;
         }
         if (ch == '"') {
             next_ch();
@@ -143,6 +143,7 @@ int get_sym() {
         }
     }
     printf("-unknown symbol %s-\n", sym_str);
+    next_ch();
     return -1;
 }
 
@@ -175,13 +176,18 @@ int error(const char *msg) {
 }
 
 int statement() {
-    // Implement statement parsing here
+    while (sym != '}') {
+        if (sym == SYM_EOI) { return error("unexpected end of input"); }
+        printf("-sym:%c/%d-", sym>31?sym:0, sym);
+        next_sym();
+        // return error("statement not implemented");
+    }
     return 0;
 }
 
 int do_array() {
     // next_sym(); // Skip the '['
-    if (!expect_next(SYM_INT, "a number")) { return -1; }
+    if (!expect_next(SYM_INTVAL, "a number")) { return -1; }
     int array_size = int_val;
     if (!expect_next(']', "]")) { return -1; }
     if (array_size <= 0) {
@@ -197,6 +203,7 @@ int do_function() {
     next_sym();
     if (sym != '{') { return err_expected("{"); }
     next_sym();
+    if (statement() == -1) { return -1; }
     if (sym != '}') { return err_expected("}"); }
     next_sym();
     return 0;
@@ -210,7 +217,7 @@ int do_def(int type) {
         int is_pointer = 0;
         next_sym();
         if (sym == '*') {
-            if (type == TYPE_VOID) { return error("void pointer not allowed"); }
+            if (type == SYM_VOID) { return error("void pointer not allowed"); }
             is_pointer = 1;
             next_sym();
         }
@@ -224,6 +231,7 @@ int do_def(int type) {
             printf("function ...\n");
             return do_function();
         }
+        if (type == SYM_VOID) { return error("void variable not allowed"); }
         printf("variable");
         if (sym == '[') {
             int array_size = do_array();
@@ -248,11 +256,11 @@ int do_def(int type) {
 void parse() {
     next_sym();
     while (1) {
-        if (ch == EOF) { break; }
+        if (sym == SYM_EOI) { return; }
         if (sym == SYM_INT)  { do_def(sym); }
         else if (sym == SYM_CHAR) { do_def(sym); }
         else if (sym == SYM_VOID) { do_def(sym); }
-        else { printf("-syntax error (def): '%s'-\n", sym_str); next_sym(); }
+        else { printf("-syntax error (def): '%c/%d'-\n", sym>31?sym:0, sym); next_sym(); }
     }
 }
 
@@ -277,6 +285,7 @@ int main(int argc, char *argv[]) {
     parse();
     generate();
     output();
+    printf("\n");
 
     return 0;
 }
