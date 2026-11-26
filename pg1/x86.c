@@ -83,149 +83,149 @@ void push(uint32_t v) { ESP -= 4; s4(ESP, v); }
 uint32_t pop() { ESP += 4; return f4(ESP-4); }
 
 void uOP() { printf("\n-opcode:%02X/%d?-", ir, ir); }
-void op00() { uOP(); }
-void op01() { toModRM(); // ADD
+void op00() { uOP(); } // ADD r/m8, r8
+void op01() { toModRM(); // ADD r/m32, r32
     if (modrm.val == 0xd8) { DBG("ADD EBX"); EAX += EBX; }
 }
-void op02() { uOP(); }
-void op03() { uOP(); }
-void op04() { uOP(); }
-void op05() { uOP(); }
-void op06() { uOP(); }
-void op07() { uOP(); }
-void op08() { uOP(); }
-void op09() { toModRM(); // OR
+void op02() { uOP(); } // ADD r8, r/m8
+void op03() { uOP(); } // ADD r32, r/m32
+void op04() { uOP(); } // ADD AL, imm8
+void op05() { uOP(); } // ADD EAX, imm32
+void op06() { uOP(); } // PUSH ES
+void op07() { uOP(); } // POP ES
+void op08() { uOP(); } // OR r/m8, r8
+void op09() { toModRM(); // OR r/m32, r32
     if (modrm.val == 0xd8) { DBG("OR EAX, EBX"); EAX |= EBX; }
 }
-void op0A() { uOP(); }
-void op0B() { uOP(); }
-void op0C() { uOP(); }
-void op0D() { uOP(); }
-void op0E() { uOP(); }
-void op0F() { uOP(); }
-void op10() { uOP(); }
-void op11() { uOP(); }
-void op12() { uOP(); }
-void op13() { uOP(); }
-void op14() { uOP(); }
-void op15() { uOP(); }
-void op16() { uOP(); }
-void op17() { uOP(); }
-void op18() { uOP(); }
-void op19() { uOP(); }
-void op1A() { uOP(); }
-void op1B() { uOP(); }
-void op1C() { uOP(); }
-void op1D() { uOP(); }
-void op1E() { uOP(); }
-void op1F() { uOP(); }
-void op20() { uOP(); }
-void op21() { toModRM(); // AND
+void op0A() { uOP(); } // OR r8, r/m8
+void op0B() { uOP(); } // OR r32, r/m32
+void op0C() { uOP(); } // OR AL, imm8
+void op0D() { uOP(); } // OR EAX, imm32
+void op0E() { uOP(); } // PUSH CS
+void op0F() { uOP(); } // two-byte opcode escape (0F xx)
+void op10() { uOP(); } // ADC r/m8, r8
+void op11() { uOP(); } // ADC r/m32, r32
+void op12() { uOP(); } // ADC r8, r/m8
+void op13() { uOP(); } // ADC r32, r/m32
+void op14() { uOP(); } // ADC AL, imm8
+void op15() { uOP(); } // ADC EAX, imm32
+void op16() { uOP(); } // PUSH SS
+void op17() { uOP(); } // POP SS
+void op18() { uOP(); } // SBB r/m8, r8
+void op19() { uOP(); } // SBB r/m32, r32
+void op1A() { uOP(); } // SBB r8, r/m8
+void op1B() { uOP(); } // SBB r32, r/m32
+void op1C() { uOP(); } // SBB AL, imm8
+void op1D() { uOP(); } // SBB EAX, imm32
+void op1E() { uOP(); } // PUSH DS
+void op1F() { uOP(); } // POP DS
+void op20() { uOP(); } // AND r/m8, r8
+void op21() { toModRM(); // AND r/m32, r32
     if (modrm.val == 0xd8) { DBG("AND EBX"); EAX &= EBX; }
 }
-void op22() { uOP(); }
-void op23() { uOP(); }
-void op24() { uOP(); }
-void op25() { uOP(); }
-void op26() { uOP(); }
-void op27() { uOP(); }
-void op28() { uOP(); }
-void op29() { toModRM(); // SUB
+void op22() { uOP(); } // AND r8, r/m8
+void op23() { uOP(); } // AND r32, r/m32
+void op24() { uOP(); } // AND AL, imm8
+void op25() { uOP(); } // AND EAX, imm32
+void op26() { uOP(); } // ES segment override prefix
+void op27() { uOP(); } // DAA
+void op28() { uOP(); } // SUB r/m8, r8
+void op29() { toModRM(); // SUB r/m32, r32
     if (modrm.val == 0xd8) { DBG("SUB EBX"); EAX -= EBX; }
 }
-void op2A() { uOP(); }
-void op2B() { uOP(); }
-void op2C() { uOP(); }
-void op2D() { uOP(); }
-void op2E() { uOP(); }
-void op2F() { uOP(); }
-void op30() { uOP(); }
-void op31() { toModRM(); // XOR
+void op2A() { uOP(); } // SUB r8, r/m8
+void op2B() { uOP(); } // SUB r32, r/m32
+void op2C() { uOP(); } // SUB AL, imm8
+void op2D() { uOP(); } // SUB EAX, imm32
+void op2E() { uOP(); } // CS segment override prefix
+void op2F() { uOP(); } // DAS
+void op30() { uOP(); } // XOR r/m8, r8
+void op31() { toModRM(); // XOR r/m32, r32
     if (modrm.val == 0xd8) { DBG("XOR EAX, EBX"); EAX ^= EBX; }
     if (modrm.val == 0xc0) { DBG("XOR EAX, EAX"); EAX ^= EAX; }
 }
-void op32() { uOP(); }
-void op33() { uOP(); }
-void op34() { uOP(); }
-void op35() { uOP(); }
-void op36() { uOP(); }
-void op37() { uOP(); }
-void op38() { uOP(); }
-void op39() { uOP(); }
-void op3A() { uOP(); }
-void op3B() { uOP(); }
-void op3C() { uOP(); }
-void op3D() { uOP(); }
-void op3E() { uOP(); }
-void op3F() { uOP(); }
-void op40() { uOP(); }
-void op41() { uOP(); }
-void op42() { uOP(); }
-void op43() { uOP(); }
-void op44() { uOP(); }
-void op45() { uOP(); }
-void op46() { uOP(); }
-void op47() { uOP(); }
-void op48() { uOP(); }
-void op49() { uOP(); }
-void op4A() { uOP(); }
-void op4B() { uOP(); }
-void op4C() { uOP(); }
-void op4D() { uOP(); }
-void op4E() { uOP(); }
-void op4F() { uOP(); }
-void op50() { DBG("PUSH EAX"); push(EAX); }
-void op51() { DBG("PUSH ECX"); push(ECX); }
-void op52() { DBG("PUSH EDX"); push(EDX); }
-void op53() { DBG("PUSH EBX"); push(EBX); }
-void op54() { DBG("PUSH ESP"); push(ESP); }
-void op55() { DBG("PUSH EBP"); push(EBP); }
-void op56() { DBG("PUSH ESI"); push(ESI); }
-void op57() { DBG("PUSH EDI"); push(EDI); }
-void op58() { DBG("POP EAX"); EAX = pop(); }
-void op59() { DBG("POP ECX"); ECX = pop(); }
-void op5A() { DBG("POP EDX"); EDX = pop(); }
-void op5B() { DBG("POP EBX"); EBX = pop(); }
-void op5C() { DBG("POP ESP"); ESP = pop(); }
-void op5D() { DBG("POP EBP"); EBP = pop(); }
-void op5E() { DBG("POP ESI"); ESI = pop(); }
-void op5F() { DBG("POP EDI"); EDI = pop(); }
-void op60() { uOP(); }
-void op61() { uOP(); }
-void op62() { uOP(); }
-void op63() { uOP(); }
-void op64() { uOP(); }
-void op65() { uOP(); }
-void op66() { uOP(); }
-void op67() { uOP(); }
-void op68() { uOP(); }
-void op69() { uOP(); }
-void op6A() { uOP(); }
-void op6B() { uOP(); }
-void op6C() { uOP(); }
-void op6D() { uOP(); }
-void op6E() { uOP(); }
-void op6F() { uOP(); }
-void op70() { uOP(); }
-void op71() { uOP(); }
-void op72() { uOP(); }
-void op73() { uOP(); }
-void op74() { uOP(); }
-void op75() { uOP(); }
-void op76() { uOP(); }
-void op77() { uOP(); }
-void op78() { uOP(); }
-void op79() { uOP(); }
-void op7A() { uOP(); }
-void op7B() { uOP(); }
-void op7C() { uOP(); }
-void op7D() { uOP(); }
-void op7E() { uOP(); }
-void op7F() { uOP(); }
-void op80() { uOP(); }
-void op81() { uOP(); }
-void op82() { uOP(); }
-void op83() { toModRM();
+void op32() { uOP(); } // XOR r8, r/m8
+void op33() { uOP(); } // XOR r32, r/m32
+void op34() { uOP(); } // XOR AL, imm8
+void op35() { uOP(); } // XOR EAX, imm32
+void op36() { uOP(); } // SS segment override prefix
+void op37() { uOP(); } // AAA
+void op38() { uOP(); } // CMP r/m8, r8
+void op39() { uOP(); } // CMP r/m32, r32
+void op3A() { uOP(); } // CMP r8, r/m8
+void op3B() { uOP(); } // CMP r32, r/m32
+void op3C() { uOP(); } // CMP AL, imm8
+void op3D() { uOP(); } // CMP EAX, imm32
+void op3E() { uOP(); } // DS segment override prefix
+void op3F() { uOP(); } // AAS
+void op40() { uOP(); } // INC EAX
+void op41() { uOP(); } // INC ECX
+void op42() { uOP(); } // INC EDX
+void op43() { uOP(); } // INC EBX
+void op44() { uOP(); } // INC ESP
+void op45() { uOP(); } // INC EBP
+void op46() { uOP(); } // INC ESI
+void op47() { uOP(); } // INC EDI
+void op48() { uOP(); } // DEC EAX
+void op49() { uOP(); } // DEC ECX
+void op4A() { uOP(); } // DEC EDX
+void op4B() { uOP(); } // DEC EBX
+void op4C() { uOP(); } // DEC ESP
+void op4D() { uOP(); } // DEC EBP
+void op4E() { uOP(); } // DEC ESI
+void op4F() { uOP(); } // DEC EDI
+void op50() { DBG("PUSH EAX"); push(EAX); } // PUSH EAX
+void op51() { DBG("PUSH ECX"); push(ECX); } // PUSH ECX
+void op52() { DBG("PUSH EDX"); push(EDX); } // PUSH EDX
+void op53() { DBG("PUSH EBX"); push(EBX); } // PUSH EBX
+void op54() { DBG("PUSH ESP"); push(ESP); } // PUSH ESP
+void op55() { DBG("PUSH EBP"); push(EBP); } // PUSH EBP
+void op56() { DBG("PUSH ESI"); push(ESI); } // PUSH ESI
+void op57() { DBG("PUSH EDI"); push(EDI); } // PUSH EDI
+void op58() { DBG("POP EAX"); EAX = pop(); } // POP EAX
+void op59() { DBG("POP ECX"); ECX = pop(); } // POP ECX
+void op5A() { DBG("POP EDX"); EDX = pop(); } // POP EDX
+void op5B() { DBG("POP EBX"); EBX = pop(); } // POP EBX
+void op5C() { DBG("POP ESP"); ESP = pop(); } // POP ESP
+void op5D() { DBG("POP EBP"); EBP = pop(); } // POP EBP
+void op5E() { DBG("POP ESI"); ESI = pop(); } // POP ESI
+void op5F() { DBG("POP EDI"); EDI = pop(); } // POP EDI
+void op60() { uOP(); } // PUSHA
+void op61() { uOP(); } // POPA
+void op62() { uOP(); } // BOUND r32, m32&32
+void op63() { uOP(); } // ARPL r/m16, r16
+void op64() { uOP(); } // FS segment override prefix
+void op65() { uOP(); } // GS segment override prefix
+void op66() { uOP(); } // operand-size override prefix
+void op67() { uOP(); } // address-size override prefix
+void op68() { uOP(); } // PUSH imm32
+void op69() { uOP(); } // IMUL r32, r/m32, imm32
+void op6A() { uOP(); } // PUSH imm8
+void op6B() { uOP(); } // IMUL r32, r/m32, imm8
+void op6C() { uOP(); } // INSB (INS m8, DX)
+void op6D() { uOP(); } // INSD (INS m32, DX)
+void op6E() { uOP(); } // OUTSB (OUTS DX, m8)
+void op6F() { uOP(); } // OUTSD (OUTS DX, m32)
+void op70() { uOP(); } // JO rel8
+void op71() { uOP(); } // JNO rel8
+void op72() { uOP(); } // JB/JC/JNAE rel8
+void op73() { uOP(); } // JAE/JNB/JNC rel8
+void op74() { uOP(); } // JE/JZ rel8
+void op75() { uOP(); } // JNE/JNZ rel8
+void op76() { uOP(); } // JBE/JNA rel8
+void op77() { uOP(); } // JA/JNBE rel8
+void op78() { uOP(); } // JS rel8
+void op79() { uOP(); } // JNS rel8
+void op7A() { uOP(); } // JP/JPE rel8
+void op7B() { uOP(); } // JNP/JPO rel8
+void op7C() { uOP(); } // JL/JNGE rel8
+void op7D() { uOP(); } // JGE/JNL rel8
+void op7E() { uOP(); } // JLE/JNG rel8
+void op7F() { uOP(); } // JG/JNLE rel8
+void op80() { uOP(); } // Group 1 r/m8, imm8
+void op81() { uOP(); } // Group 1 r/m32, imm32
+void op82() { uOP(); } // Group 1 r/m8, imm8 (alias of 80, invalid in 64-bit)
+void op83() { toModRM(); // Group 1 r/m32, imm8 (ADD/SUB)
     if (modrm.val == 0x45) { // ADD dword [EBP+disp8], imm8
         int32_t addr = EBP + (int8_t)f1(ip++);
         int32_t imm = (int8_t)f1(ip++);
@@ -235,16 +235,16 @@ void op83() { toModRM();
     else if (modrm.val == 0xc5) { DBG1("ADD EBP #", f1(ip)); EBP += f1(ip++); }
     else if (modrm.val == 0xed) { DBG1("SUB EBP #", f1(ip)); EBP -= f1(ip++); }
 }
-void op84() { uOP(); }
-void op85() { uOP(); }
-void op86() { uOP(); }
-void op87() { toModRM();  // xchg reg1, reg2;
+void op84() { uOP(); } // TEST r/m8, r8
+void op85() { uOP(); } // TEST r/m32, r32
+void op86() { uOP(); } // XCHG r/m8, r8
+void op87() { toModRM();  // XCHG r/m32, r32
     arg1 = reg[modrm.m];
     reg[modrm.m] = reg[modrm.r];
     reg[modrm.r] = arg1;
 }
-void op88() { uOP(); }
-void op89() { toModRM();
+void op88() { uOP(); } // MOV r/m8, r8
+void op89() { toModRM(); // MOV r/m32, r32
     if (modrm.val == 0x45) { DBG("MOV [EBP+x], EAX"); s4(EBP+(int8_t)f1(ip++), EAX); }
     else if (modrm.val == 0xc1) { DBG("MOV ECX, EAX"); ECX = EAX; }
     else if (modrm.val == 0xc2) { DBG("MOV EDX, EAX"); EDX = EAX; }
@@ -254,55 +254,55 @@ void op89() { toModRM();
     else if (modrm.val == 0xd8) { DBG("MOV EAX, EBX"); EAX = EBX; }
     // EAX = f4(EBP); ip += 2;
 }
-void op8A() { uOP(); }
-void op8B() { toModRM();
+void op8A() { uOP(); } // MOV r8, r/m8
+void op8B() { toModRM(); // MOV r32, r/m32
     if (modrm.val == 0x45) { DBG("MOV EAX, [EBP+x]"); EAX = f4(EBP+(int8_t)f1(ip++)); }
     // s4(EBP, EAX); ip += 2;
 }  // mov mem/reg to REG - 8B 45 00 - mov eax, [ebp]
-void op8C() { uOP(); }
-void op8D() { uOP(); }
-void op8E() { uOP(); }
-void op8F() { uOP(); }
-void op90() { DBG("NOP"); }
-void op91() { DBG("xchg EAX, ECX"); }
-void op92() { DBG("xchg EAX, EDX"); }
-void op93() { DBG("xchg EAX, EBX"); }
-void op94() { DBG("xchg EAX, ESP"); }
-void op95() { DBG("xchg EAX, EBP"); }
-void op96() { DBG("xchg EAX, ESI"); }
-void op97() { DBG("xchg EAX, EDI"); }
-void op98() { uOP(); }
-void op99() { uOP(); }
-void op9A() { uOP(); }
-void op9B() { uOP(); }
-void op9C() { uOP(); }
-void op9D() { uOP(); }
-void op9E() { uOP(); }
-void op9F() { uOP(); }
+void op8C() { uOP(); } // MOV r/m16, Sreg
+void op8D() { uOP(); } // LEA r32, m
+void op8E() { uOP(); } // MOV Sreg, r/m16
+void op8F() { uOP(); } // POP r/m32
+void op90() { DBG("NOP"); } // NOP
+void op91() { DBG("xchg EAX, ECX"); } // XCHG EAX, ECX
+void op92() { DBG("xchg EAX, EDX"); } // XCHG EAX, EDX
+void op93() { DBG("xchg EAX, EBX"); } // XCHG EAX, EBX
+void op94() { DBG("xchg EAX, ESP"); } // XCHG EAX, ESP
+void op95() { DBG("xchg EAX, EBP"); } // XCHG EAX, EBP
+void op96() { DBG("xchg EAX, ESI"); } // XCHG EAX, ESI
+void op97() { DBG("xchg EAX, EDI"); } // XCHG EAX, EDI
+void op98() { uOP(); } // CBW/CWDE
+void op99() { uOP(); } // CWD/CDQ
+void op9A() { uOP(); } // CALL ptr16:32 (far)
+void op9B() { uOP(); } // WAIT/FWAIT
+void op9C() { uOP(); } // PUSHF/PUSHFD
+void op9D() { uOP(); } // POPF/POPFD
+void op9E() { uOP(); } // SAHF
+void op9F() { uOP(); } // LAHF
 void opA0() { byte *x = (byte *)&EAX; x[0] = f1(ip4()); } // mov AL, [mem]
 void opA1() { EAX = f4(ip4()); } // mov EAX, [mem]
 void opA2() { s1(ip4(), EAX&0xff); }  // mov [mem], AL
 void opA3() { s4(ip4(), EAX); }       // mov [mem], EAX
-void opA4() { uOP(); }
-void opA5() { uOP(); }
-void opA6() { uOP(); }
-void opA7() { uOP(); }
-void opA8() { uOP(); }
-void opA9() { uOP(); }
-void opAA() { uOP(); }
-void opAB() { uOP(); }
-void opAC() { uOP(); }
-void opAD() { uOP(); }
-void opAE() { uOP(); }
-void opAF() { uOP(); }
-void opB0() { uOP(); }
-void opB1() { uOP(); }
-void opB2() { uOP(); }
-void opB3() { uOP(); }
-void opB4() { uOP(); }
-void opB5() { uOP(); }
-void opB6() { uOP(); }
-void opB7() { uOP(); }
+void opA4() { uOP(); } // MOVSB
+void opA5() { uOP(); } // MOVSD
+void opA6() { uOP(); } // CMPSB
+void opA7() { uOP(); } // CMPSD
+void opA8() { uOP(); } // TEST AL, imm8
+void opA9() { uOP(); } // TEST EAX, imm32
+void opAA() { uOP(); } // STOSB
+void opAB() { uOP(); } // STOSD
+void opAC() { uOP(); } // LODSB
+void opAD() { uOP(); } // LODSD
+void opAE() { uOP(); } // SCASB
+void opAF() { uOP(); } // SCASD
+void opB0() { uOP(); } // MOV AL, imm8
+void opB1() { uOP(); } // MOV CL, imm8
+void opB2() { uOP(); } // MOV DL, imm8
+void opB3() { uOP(); } // MOV BL, imm8
+void opB4() { uOP(); } // MOV AH, imm8
+void opB5() { uOP(); } // MOV CH, imm8
+void opB6() { uOP(); } // MOV DH, imm8
+void opB7() { uOP(); } // MOV BH, imm8
 void opB8() { DBG1("MOV EAX #", f4(ip));  EAX = ip4(); }  // mov EAX, <imm>
 void opB9() { DBG1("MOV ECX #", f4(ip));  ECX = ip4(); }  // mov ECX, <imm>
 void opBA() { DBG1("MOV EDX #", f4(ip));  EDX = ip4(); }  // mov EDX, <imm>
@@ -311,73 +311,73 @@ void opBC() { DBG1("MOV ESP #", f4(ip));  ESP = ip4(); }  // mov ESP, <imm>
 void opBD() { DBG1("MOV EBP #", f4(ip));  EBP = ip4(); }  // mov EBP, <imm>
 void opBE() { DBG1("MOV ESI #", f4(ip));  ESI = ip4(); }  // mov ESI, <imm>
 void opBF() { DBG1("MOV EDI #", f4(ip));  EDI = ip4(); }  // mov EDI, <imm>
-void opC0() { uOP(); }
-void opC1() { uOP(); }
-void opC2() { uOP(); }
-void opC3() { uOP(); }
-void opC4() { uOP(); }
-void opC5() { uOP(); }
-void opC6() { uOP(); }
-void opC7() { uOP(); }
-void opC8() { uOP(); }
-void opC9() { uOP(); }
-void opCA() { uOP(); }
-void opCB() { uOP(); }
-void opCC() { uOP(); }
-void opCD() { uOP(); }
-void opCE() { uOP(); }
-void opCF() { uOP(); }
-void opD0() { uOP(); }
-void opD1() { uOP(); }
-void opD2() { uOP(); }
-void opD3() { uOP(); }
-void opD4() { uOP(); }
-void opD5() { uOP(); }
-void opD6() { uOP(); }
-void opD7() { uOP(); }
-void opD8() { uOP(); }
-void opD9() { uOP(); }
-void opDA() { uOP(); }
-void opDB() { uOP(); }
-void opDC() { uOP(); }
-void opDD() { uOP(); }
-void opDE() { uOP(); }
-void opDF() { uOP(); }
-void opE0() { uOP(); }
-void opE1() { uOP(); }
-void opE2() { uOP(); }
-void opE3() { uOP(); }
-void opE4() { uOP(); }
-void opE5() { uOP(); }
-void opE6() { uOP(); }
-void opE7() { uOP(); }
-void opE8() { uOP(); }
-void opE9() { uOP(); }
-void opEA() { uOP(); }
-void opEB() { uOP(); }
-void opEC() { uOP(); }
-void opED() { uOP(); }
-void opEE() { uOP(); }
-void opEF() { uOP(); }
-void opF0() { uOP(); }
-void opF1() { uOP(); }
-void opF2() { uOP(); }
-void opF3() { uOP(); }
-void opF4() { uOP(); }
-void opF5() { uOP(); }
-void opF6() { uOP(); }
-void opF7() { toModRM();  // IMUL / IDIV
+void opC0() { uOP(); } // Group 2 r/m8, imm8 (shifts/rotates)
+void opC1() { uOP(); } // Group 2 r/m32, imm8 (shifts/rotates)
+void opC2() { uOP(); } // RET imm16
+void opC3() { uOP(); } // RET
+void opC4() { uOP(); } // LES r32, m16:32
+void opC5() { uOP(); } // LDS r32, m16:32
+void opC6() { uOP(); } // MOV r/m8, imm8
+void opC7() { uOP(); } // MOV r/m32, imm32
+void opC8() { uOP(); } // ENTER imm16, imm8
+void opC9() { uOP(); } // LEAVE
+void opCA() { uOP(); } // RETF imm16
+void opCB() { uOP(); } // RETF
+void opCC() { uOP(); } // INT3
+void opCD() { uOP(); } // INT imm8
+void opCE() { uOP(); } // INTO
+void opCF() { uOP(); } // IRET
+void opD0() { uOP(); } // Group 2 r/m8, 1 (shifts/rotates)
+void opD1() { uOP(); } // Group 2 r/m32, 1 (shifts/rotates)
+void opD2() { uOP(); } // Group 2 r/m8, CL (shifts/rotates)
+void opD3() { uOP(); } // Group 2 r/m32, CL (shifts/rotates)
+void opD4() { uOP(); } // AAM imm8
+void opD5() { uOP(); } // AAD imm8
+void opD6() { uOP(); } // SALC (undocumented)
+void opD7() { uOP(); } // XLAT/XLATB
+void opD8() { uOP(); } // x87 floating-point escape
+void opD9() { uOP(); } // x87 floating-point escape
+void opDA() { uOP(); } // x87 floating-point escape
+void opDB() { uOP(); } // x87 floating-point escape
+void opDC() { uOP(); } // x87 floating-point escape
+void opDD() { uOP(); } // x87 floating-point escape
+void opDE() { uOP(); } // x87 floating-point escape
+void opDF() { uOP(); } // x87 floating-point escape
+void opE0() { uOP(); } // LOOPNE/LOOPNZ rel8
+void opE1() { uOP(); } // LOOPE/LOOPZ rel8
+void opE2() { uOP(); } // LOOP rel8
+void opE3() { uOP(); } // JECXZ rel8
+void opE4() { uOP(); } // IN AL, imm8
+void opE5() { uOP(); } // IN EAX, imm8
+void opE6() { uOP(); } // OUT imm8, AL
+void opE7() { uOP(); } // OUT imm8, EAX
+void opE8() { uOP(); } // CALL rel32
+void opE9() { uOP(); } // JMP rel32
+void opEA() { uOP(); } // JMP ptr16:32 (far)
+void opEB() { uOP(); } // JMP rel8
+void opEC() { uOP(); } // IN AL, DX
+void opED() { uOP(); } // IN EAX, DX
+void opEE() { uOP(); } // OUT DX, AL
+void opEF() { uOP(); } // OUT DX, EAX
+void opF0() { uOP(); } // LOCK prefix
+void opF1() { uOP(); } // INT1/ICEBP (undocumented)
+void opF2() { uOP(); } // REPNE/REPNZ prefix
+void opF3() { uOP(); } // REP/REPE/REPZ prefix
+void opF4() { uOP(); } // HLT
+void opF5() { uOP(); } // CMC
+void opF6() { uOP(); } // Group 3 r/m8 (TEST/NOT/NEG/MUL/IMUL/DIV/IDIV)
+void opF7() { toModRM();  // Group 3 r/m32 (IMUL/IDIV)
     if (modrm.val == 0xeb) { DBG("IMUL EBX"); EAX *= EBX; }
     else if (modrm.val == 0xfb) { DBG("IDIV EBX"); EAX /= EBX; }
 }
-void opF8() { uOP(); }
-void opF9() { uOP(); }
-void opFA() { uOP(); }
-void opFB() { uOP(); }
-void opFC() { uOP(); }
-void opFD() { uOP(); }
-void opFE() { uOP(); }
-void opFF() { uOP(); }
+void opF8() { uOP(); } // CLC
+void opF9() { uOP(); } // STC
+void opFA() { uOP(); } // CLI
+void opFB() { uOP(); } // STI
+void opFC() { uOP(); } // CLD
+void opFD() { uOP(); } // STD
+void opFE() { uOP(); } // Group 4 INC/DEC r/m8
+void opFF() { uOP(); } // Group 5 INC/DEC/CALL/JMP/PUSH r/m32
 
 voidfn_t opcodes[256] = {
 op00, op01, op02, op03, op04, op05, op06, op07, op08, op09, op0A, op0B, op0C, op0D, op0E, op0F,

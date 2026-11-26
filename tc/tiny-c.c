@@ -62,7 +62,7 @@ enum { DO_SYM, ELSE_SYM, IF_SYM, WHILE_SYM, VOID_SYM, INT_SYM, //  0->5
 
 char *words[] = { "do", "else", "if", "while", "void", "int", NULL };
 
-int ch = ' ', sym, int_val;
+int ch = ' ', symType, int_val;
 char id_name[64];
 FILE *input_fp = NULL;
 
@@ -190,34 +190,34 @@ void next_sym() {
   again:
     switch (ch) {
       case ' ': case 9: case 10: case 13: next_ch(); goto again;
-      case EOF: sym = EOI; break;
-      case '{': next_ch(); sym = LBRA;  break;
-      case '}': next_ch(); sym = RBRA;  break;
-      case '(': next_ch(); sym = LPAR;  break;
-      case ')': next_ch(); sym = RPAR;  break;
-      case '+': next_ch(); sym = PLUS;  break;
-      case '-': next_ch(); sym = MINUS; break;
-      case '*': next_ch(); sym = STAR;  break;
+      case EOF: symType = EOI; break;
+      case '{': next_ch(); symType = LBRA;  break;
+      case '}': next_ch(); symType = RBRA;  break;
+      case '(': next_ch(); symType = LPAR;  break;
+      case ')': next_ch(); symType = RPAR;  break;
+      case '+': next_ch(); symType = PLUS;  break;
+      case '-': next_ch(); symType = MINUS; break;
+      case '*': next_ch(); symType = STAR;  break;
       case '/':
         next_ch();
         if (ch == '/') {
             while (ch != EOF && ch != '\n' && ch != '\r') { next_ch(); }
             goto again;
         }
-        sym = SLASH;
+        symType = SLASH;
         break;
-      case '<': next_ch(); sym = LESS;  break;
-      case '>': next_ch(); sym = GRT;   break;
-      case ';': next_ch(); sym = SEMI;  break;
-      case '=': next_ch(); sym = EQUAL; break;
-      case '[': next_ch(); sym = LBRACKET; break;
-      case ']': next_ch(); sym = RBRACKET; break;
-      case ',': next_ch(); sym = COMMA; break;
+      case '<': next_ch(); symType = LESS;  break;
+      case '>': next_ch(); symType = GRT;   break;
+      case ';': next_ch(); symType = SEMI;  break;
+      case '=': next_ch(); symType = EQUAL; break;
+      case '[': next_ch(); symType = LBRACKET; break;
+      case ']': next_ch(); symType = RBRACKET; break;
+      case ',': next_ch(); symType = COMMA; break;
       default:
         if (isNum(ch)) {
             int_val = 0; /* missing overflow check */
             while (isNum(ch)) { int_val = int_val*10 + (ch - '0'); next_ch(); }
-            sym = INT;
+            symType = INT;
         } else if (isAlpha(ch)) {
             int i = 0;
             while (isAlphaNum(ch)) {
@@ -227,12 +227,12 @@ void next_sym() {
             }
             id_name[i] = '\0';
             if (strcmp(id_name, "return") == 0) {
-                sym = RETURN_SYM;
+                symType = RETURN_SYM;
             } else {
-              sym = 0;
-              while (words[sym] != NULL && strcmp(words[sym], id_name) != 0) { sym++; }
-              if (words[sym] == NULL) {
-                  sym = ID;
+              symType = 0;
+              while (words[symType] != NULL && strcmp(words[symType], id_name) != 0) { symType++; }
+              if (words[symType] == NULL) {
+                  symType = ID;
               }
             }
         } else { message("-ch-"); syntax_error(); }
@@ -329,8 +329,8 @@ node *gen(int k, node *o1, node *o2) {
 }
 
 void expect_sym(int exp) {
-    if (sym != exp) {
-        printf("-expected symbol[%d],not[%d]-", exp, sym);
+    if (symType != exp) {
+        printf("-expected symbol[%d],not[%d]-", exp, symType);
         syntax_error();
     }
     next_sym();
@@ -344,12 +344,12 @@ node *call_arguments(const char *name) {
     node *args = NULL;
     node **tail = &args;
     expect_sym(LPAR);
-    if (sym != RPAR) {
+    if (symType != RPAR) {
         do {
             node *arg = expr();
             *tail = gen(ARG_LIST, arg, NULL);
             tail = &(*tail)->o2;
-            if (sym != COMMA) { break; }
+            if (symType != COMMA) { break; }
             next_sym();
         } while (1);
     }
@@ -365,18 +365,18 @@ node *call_arguments(const char *name) {
 /* <term> ::= <id> | <id> "[" <expr> "]" | <int> | <paren_expr> | "-" <term> */
 node *term() {
   node *x;
-  if (sym == MINUS) {
+  if (symType == MINUS) {
       next_sym();
       x = new_node(CST);
       x->val = 0;
       return gen(SUB, x, term());
-  } else if (sym == ID) {
+  } else if (symType == ID) {
       char name[sizeof(id_name)];
       strcpy(name, id_name);
       next_sym();
-      if (sym == LPAR) {
+      if (symType == LPAR) {
           x = call_arguments(name);
-      } else if (sym == LBRACKET) {
+      } else if (symType == LBRACKET) {
           int base = array_index(name);
           next_sym();
           node *index = expr();
@@ -405,7 +405,7 @@ node *term() {
               x->val=variable_index(name);
           }
       }
-  } else if (sym == INT) {
+  } else if (symType == INT) {
       x=new_node(CST);
       x->val=int_val;
       next_sym();
@@ -414,10 +414,10 @@ node *term() {
 }
 
 int mathop() {
-    if (sym==PLUS) { return ADD; }
-    else if (sym==MINUS) { return SUB; }
-    else if (sym==STAR)  { return MUL; }
-    else if (sym==SLASH) { return DIV; }
+    if (symType==PLUS) { return ADD; }
+    else if (symType==MINUS) { return SUB; }
+    else if (symType==STAR)  { return MUL; }
+    else if (symType==SLASH) { return DIV; }
     return 0;
 }
 
@@ -436,17 +436,17 @@ node *sum() {
 /* <test> ::= <math> | <math> "<" <math> | <math> ">" <math> */
 node *test() {
   node *x = sum();
-  if (sym == LESS) { next_sym(); return gen(LT, x, sum()); }
-  if (sym == GRT)  { next_sym(); return gen(GT, x, sum()); }
+  if (symType == LESS) { next_sym(); return gen(LT, x, sum()); }
+  if (symType == GRT)  { next_sym(); return gen(GT, x, sum()); }
   return x;
 }
 
 /* <expr> ::= <test> | <id> "=" <expr> */
 node *expr() {
   node *x;
-  if (sym != ID) { return test(); }
+  if (symType != ID) { return test(); }
   x = test();
-  if (((x->kind==VAR) || (x->kind==LOCAL) || (x->kind==ARRAY_GET)) && (sym==EQUAL)) {
+  if (((x->kind==VAR) || (x->kind==LOCAL) || (x->kind==ARRAY_GET)) && (symType==EQUAL)) {
       next_sym();
       if (x->kind == ARRAY_GET) {
           node *set = gen(ARRAY_SET, x->o1, expr());
@@ -469,9 +469,9 @@ node *paren_expr() {
 
 node *statement() {
   node *x;
-  if (sym == INT_SYM && current_function >= 0) {
+  if (symType == INT_SYM && current_function >= 0) {
       next_sym();
-      if (sym != ID) { syntax_error(); }
+      if (symType != ID) { syntax_error(); }
       while (1) {
           char name[sizeof(id_name)];
           strcpy(name, id_name);
@@ -483,48 +483,48 @@ node *statement() {
           if (function->num_locals >= MAX_LOCALS) { error("-too many local variables-"); }
           strcpy(function->local_names[function->num_locals++], name);
           next_sym();
-          if (sym != COMMA) { break; }
+          if (symType != COMMA) { break; }
           next_sym();
-          if (sym != ID) { syntax_error(); }
+          if (symType != ID) { syntax_error(); }
       }
       expect_sym(SEMI);
       x = new_node(EMPTY);
-  } else if (sym == RETURN_SYM) {
+  } else if (symType == RETURN_SYM) {
       if (current_function < 0 || !functions[current_function].returns_value) {
           error("-return value outside int function-");
       }
       next_sym();
       x = gen(RETURN_NODE, expr(), NULL);
       expect_sym(SEMI);
-  } else if (sym == IF_SYM) { /* "if" <paren_expr> <statement> */
+  } else if (symType == IF_SYM) { /* "if" <paren_expr> <statement> */
       x = new_node(IF1);
       next_sym();
       x->o1 = paren_expr();
       x->o2 = statement();
-      if (sym == ELSE_SYM) { /* ... "else" <statement> */
+      if (symType == ELSE_SYM) { /* ... "else" <statement> */
           x->kind = IF2;
           next_sym();
           x->o3 = statement();
       }
-  } else if (sym == WHILE_SYM) { /* "while" <paren_expr> <statement> */
+  } else if (symType == WHILE_SYM) { /* "while" <paren_expr> <statement> */
      x=new_node(WHILE);
      next_sym();
      x->o1=paren_expr();
      x->o2=statement();
-  } else if (sym == DO_SYM) { /* "do" <statement> "while" <paren_expr> ";" */
+  } else if (symType == DO_SYM) { /* "do" <statement> "while" <paren_expr> ";" */
       x = new_node(DO);
       next_sym();
       x->o1 = statement();
       expect_sym(WHILE_SYM);
       x->o2 = paren_expr();
       expect_sym(SEMI);
-  } else if (sym == SEMI) { /* ";" */
+  } else if (symType == SEMI) { /* ";" */
       x = new_node(EMPTY);
       next_sym();
-  } else if (sym == LBRA) { /* "{" <statement> "}" */
+  } else if (symType == LBRA) { /* "{" <statement> "}" */
       x = new_node(EMPTY);
       next_sym();
-      while (sym != RBRA) {
+      while (symType != RBRA) {
         x =gen(SEQ, x, 0);
         x->o2=statement();
       }
@@ -550,13 +550,13 @@ int returns_on_all_paths(node *x) {
 void parse_parameters(int function_index_value) {
     struct function_s *function = &functions[function_index_value];
     expect_sym(LPAR);
-    if (sym == RPAR) {
+    if (symType == RPAR) {
         next_sym();
         return;
     }
     while (1) {
         expect_sym(INT_SYM);
-        if (sym != ID) { syntax_error(); }
+        if (symType != ID) { syntax_error(); }
         for (int i = 0; i < function->num_parameters; i++) {
             if (strcmp(function->parameter_names[i], id_name) == 0) {
                 printf("-duplicate parameter %s-\n", id_name);
@@ -569,12 +569,12 @@ void parse_parameters(int function_index_value) {
         strcpy(function->parameter_names[function->num_parameters++], id_name);
         int parameter = function->num_parameters - 1;
         next_sym();
-        if (sym == LBRACKET) {
+        if (symType == LBRACKET) {
             next_sym();
             expect_sym(RBRACKET);
             function->parameter_is_array[parameter] = 1;
         }
-        if (sym != COMMA) { break; }
+        if (symType != COMMA) { break; }
         next_sym();
     }
     expect_sym(RPAR);
@@ -583,10 +583,10 @@ void parse_parameters(int function_index_value) {
 void parse_variable_declarator(const char *name) {
     int size = 1;
     int is_array = 0;
-    if (sym == LBRACKET) {
+    if (symType == LBRACKET) {
         is_array = 1;
         next_sym();
-        if (sym != INT) { syntax_error(); }
+        if (symType != INT) { syntax_error(); }
         size = int_val;
         next_sym();
         expect_sym(RBRACKET);
@@ -596,9 +596,9 @@ void parse_variable_declarator(const char *name) {
 
 void variable_declarations(const char *first_name) {
     parse_variable_declarator(first_name);
-    while (sym == COMMA) {
+    while (symType == COMMA) {
         next_sym();
-        if (sym != ID) { syntax_error(); }
+        if (symType != ID) { syntax_error(); }
         char name[sizeof(id_name)];
         strcpy(name, id_name);
         next_sym();
@@ -624,8 +624,8 @@ void parse_function_definition(const char *name, int returns_value) {
     int previous_function = current_function;
     current_function = index;
     node *body = new_node(EMPTY);
-    while (sym != RBRA) {
-        if (sym == EOI) { syntax_error(); }
+    while (symType != RBRA) {
+        if (symType == EOI) { syntax_error(); }
         body = gen(SEQ, body, NULL);
         body->o2 = statement();
     }
@@ -694,19 +694,19 @@ void validate_node(node *x) {
 node *defs(node *st) {
   next_sym();
   while (1) {
-    if (sym==EOI) { break; }
-    if (sym==LBRA) {
+    if (symType==EOI) { break; }
+    if (symType==LBRA) {
         if (main_function < 0) { error("-program must define main()-"); }
         syntax_error();
     }
-    if (sym==VOID_SYM || sym==INT_SYM) {
-      int returns_value = sym == INT_SYM;
+    if (symType==VOID_SYM || symType==INT_SYM) {
+      int returns_value = symType == INT_SYM;
       next_sym();
-      if (sym != ID) { syntax_error(); }
+      if (symType != ID) { syntax_error(); }
       char name[sizeof(id_name)];
       strcpy(name, id_name);
       next_sym();
-      if (sym == LPAR) {
+      if (symType == LPAR) {
           parse_function_definition(name, returns_value);
       } else if (returns_value) {
           variable_declarations(name);
@@ -727,7 +727,7 @@ node *program() {
   if (main_function < 0) {
       error("-program must define main()-");
   }
-  if (sym != EOI) { syntax_error(); }
+  if (symType != EOI) { syntax_error(); }
   for (int i = 0; i < num_functions; i++) {
       if (!functions[i].defined) {
           printf("-undefined function %s-\n", functions[i].name);

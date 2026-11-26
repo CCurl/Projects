@@ -1,0 +1,19 @@
+int nXYZ_abc_09, *ar, values[5];
+char *p, str[32], *pstr[10], ch;
+
+// int set_first(int *items, int value) {
+// 	items[0] = value;
+// 	return items[0];
+// }
+
+void func1() {}
+
+char *str1() {}
+
+int main() {
+	int i;
+	set_first(values, 17);
+	i = 100*1000000;
+	while (i) { i--; }
+	return 0;
+}
