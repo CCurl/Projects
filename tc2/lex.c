@@ -33,14 +33,17 @@
  *                  "while" <paren_expr> <statement> |
  *                  "do" <statement> "while" <paren_expr> ";" |
  *                  <block> |
+ *                  <incdec> ";" |
  *                  <expr> ";" |
  *                  ";"
  *  <paren_expr> ::= "(" <expr> ")"
  *  <expr> ::= <test> | <id> "=" <expr> | <id> "[" <expr> "]" "=" <expr>
- *  <test> ::= <math> | <math> "<" <math> | <math> ">" <math>
+ *  <test> ::= <math> | <math> "<" <math> | <math> ">" <math> |
+ *             <math> "==" <math> | <math> "<=" <math> | <math> ">=" <math>
  *  <math> ::= <term> | <math> <math_op> <term>
  *  <math_op> ::= "+" | "-" | "*" | "/"
  *  <term> ::= <id> | <int_func_call> | <id> "[" <expr> "]" | <array_ref> | <int> | <paren_expr> | "-" <term>
+ * <incdec> ::= <id> "++" | <id> "--" | "++" <id> | "--" <id>
  *  <int_func_call> ::= <int_func_id> "(" [ <expr> { "," <expr> } ] ")"
  *  <void_func_call> ::= <void_func_id> "(" [ <expr> { "," <expr> } ] ")"
  *  <array_ref> ::= <global_array_id> | <array_parameter_id>
@@ -62,8 +65,8 @@
 
 FILE *input_fp = NULL;
 int ch = ' ', sym_len;
-int int_val = 0, sym;
-char sym_str[64], str_val[256];
+int int_val = 0, sym, err_no = 0;
+char sym_id[64], sym_str[256];
 
 int isAlpha(int ch) { return BTWI(ch,'A','Z') || BTWI(ch,'a','z') || (ch=='_'); }
 int isNum(int ch) { return BTWI(ch,'0','9'); }
@@ -77,15 +80,21 @@ int next_ch() {
 
 enum {
     SYM_EOI, SYM_RETURN, SYM_IF, SYM_ELSE, SYM_WHILE, SYM_VOID, SYM_INT, SYM_CHAR,
-    SYM_ID, SYM_STR, SYM_INTVAL, SYM_CHARVAL, TYPE_INT, TYPE_CHAR, TYPE_VOID
+    SYM_ID, SYM_STR, SYM_INTVAL, SYM_CHARVAL, TYPE_INT, TYPE_CHAR, TYPE_VOID,
+    SYM_EQU, SYM_LEQ, SYM_GEQ, SYM_INC, SYM_DEC
 };
 
 char *key_words[] = { "", "return", "if", "else", "while", "void", "int", "char", NULL };
 
+int next_is(int chk, int is_val, int not_val) {
+    int nc = next_ch();
+    if (nc == chk) { next_ch(); return is_val; }
+    return not_val;
+}
+
 int get_sym() {
   startOver:
   sym_len = 0; int_val = 0;
-  sym_str[0] = 0; sym_str[1] = 0;
   while (BTWI(ch,1,32)) { next_ch(); }
   int c = ch;
   switch (ch) {
@@ -94,13 +103,13 @@ int get_sym() {
       case '}': next_ch(); return c;
       case '(': next_ch(); return c;
       case ')': next_ch(); return c;
-      case '+': next_ch(); return c;
-      case '-': next_ch(); return c;
+      case '+': return next_is('+', SYM_INC, c);
+      case '-': return next_is('-', SYM_DEC, c);
       case '*': next_ch(); return c;
-      case '<': next_ch(); return c;
-      case '>': next_ch(); return c;
+      case '<': return next_is('=', SYM_LEQ, c);
+      case '=': return next_is('=', SYM_EQU, c);
+      case '>': return next_is('=', SYM_GEQ, c);
       case ';': next_ch(); return c;
-      case '=': next_ch(); return c;
       case '[': next_ch(); return c;
       case ']': next_ch(); return c;
       case ',': next_ch(); return c;
@@ -117,127 +126,252 @@ int get_sym() {
             return SYM_INTVAL;
         }
         if (ch == '"') {
+            int len = 0;
             next_ch();
             while (ch != EOF && ch != '"') {
-                if (sym_len >= 255) { printf("-string too long-"); return -1; }
-                str_val[sym_len++] = ch;
+                if (len >= 255) { printf("-string too long-"); return -1; }
+                sym_str[len++] = ch;
                 next_ch();
             }
             if (ch == '"') { next_ch(); }
-            str_val[sym_len] = 0;
+            sym_str[len] = 0;
             return SYM_STR;
         }
         if (isAlpha(ch)) {
+            int len = 0;
             while (isAlphaNum(ch)) {
-                if (sym_len >= 63) { printf("-identifier too long-"); return -1; }
-                sym_str[sym_len++]=ch;
+                if (len >= 63) { printf("-identifier too long-"); return -1; }
+                sym_id[len++]=ch;
                 next_ch();
             }
-            sym_str[sym_len] = 0;
+            sym_id[len] = 0;
             int i = 1;
             while (key_words[i] != NULL) { 
-                if (strcmp(sym_str, key_words[i]) == 0) { return i; }
+                if (strcmp(sym_id, key_words[i]) == 0) { return i; }
                 i++;
             }
             return SYM_ID; /* default symbol type for identifiers */
         }
     }
-    printf("-unknown symbol %s-\n", sym_str);
+    printf("-unknown symbol at '%c'-\n", ch);
     next_ch();
     return -1;
 }
 
+int dumpSym = 0;
+void dump_sym() {
+    if (dumpSym) {
+        printf("(sym:%d/%c/%d)", sym, sym>31?sym:0, int_val);
+    }
+}
+
 int next_sym() {
     sym = get_sym();
-    sym_len = strlen(sym_str);
-    // printf("-sym_str:%d/%d/%s/%d-", sym_len, sym_str[0], sym_str, int_val);
+    sym_len = strlen(sym_id);
+    // dump_sym();
     return sym;
+}
+
+// ---------------------------------------------------------------------------
+// Error functions
+// ---------------------------------------------------------------------------
+int err_expected(const char *expected) {
+    printf("-expected '%s', got ", expected);
+    dump_sym(); printf("-\n");
+    err_no = 1;
+    return -1;
+}
+
+int error(char *msg) {
+    if (msg == NULL) { msg = "-syntax error-"; }
+    printf("-error: '%s', sym=", msg);
+    dump_sym(); printf("\n");
+    err_no = 1;
+    return -1;
+}
+
+int expect_sym(int sym_val, const char *expected) {
+    if (sym != sym_val) { return err_expected(expected); }
+    next_sym();
+    return 1;
+}
+
+int expect_next(int sym_val, const char *expected) {
+    next_sym();
+    return expect_sym(sym_val, expected);
 }
 
 // ---------------------------------------------------------------------------
 // Parsing functions
 // ---------------------------------------------------------------------------
-int err_expected(const char *expected) {
-    printf("-expected '%s'-\n", expected);
-    return -1;
-}
+int stmt_block();
+int statement();
+int do_def(int type);
+int expr();
+int math();
+int term();
 
-int expect_next(int sym_val, const char *expected) {
-    if (next_sym() != sym_val) {
-        printf("-expected '%s'-\n", expected);
-        return 0;
-    }
-    return 1;
-}
-
-int error(const char *msg) {
-    printf("-error: '%s'-\n", msg);
-    return -1;
-}
-
-int statement() {
-    while (sym != '}') {
-        if (sym == SYM_EOI) { return error("unexpected end of input"); }
-        printf("-sym:%c/%d-", sym>31?sym:0, sym);
-        next_sym();
-        // return error("statement not implemented");
-    }
+int do_call(char *id, int is_expr) {
+    printf("-do_call: %s/is_expr:%d-\n", id, is_expr);
+    expect_next(')', ")");
+    if (!is_expr) { expect_sym(';', ";"); }
     return 0;
 }
 
-int do_array() {
-    // next_sym(); // Skip the '['
-    if (!expect_next(SYM_INTVAL, "a number")) { return -1; }
+int expr_array() {
+    printf("-expr_array-");
+    next_sym();
+    return 0;
+}
+
+int expr_assign(char *id) {
+    printf("-expr_assign: %s-\n", id);
+    next_sym();
+    if (expr() == -1) { return -1; }
+    expect_sym(';', ";");
+    return 0;
+}
+
+int expr_incdec(char *id, int sy) {
+    char my_id[64];
+    int is_pre = id == NULL;
+    if (is_pre) {
+        next_sym();
+        if (sym != SYM_ID) { return err_expected("identifier"); }
+        strcpy(my_id, sym_id);
+        id = my_id;
+    }
+    printf("-expr_incdec:%s/sym:%d/pre:%d-\n", id, sy, is_pre);
+    expect_next(';', ";");
+    return 0;
+}
+
+int expr_num(int val) {
+    printf("-expr_num: %d-\n", val);
+    next_sym();
+    return 0;
+}
+
+int expr() {
+    if (err_no) { return -1; }
+    if (sym == ';') { return 0; }
+    return 0;
+}
+
+int math() {
+    if (term() == -1) { return -1; }
+    if (sym == '+') { printf("-math: '+'-\n"); next_sym(); math(); }
+    if (sym == '-') { printf("-math: '-'-\n"); next_sym(); math(); }
+    if (sym == '*') { printf("-math: '*'-\n"); next_sym(); math(); }
+    if (sym == '/') { printf("-math: '/'-\n"); next_sym(); math(); }
+    return 0;
+}
+
+int term() {
+    if (sym == SYM_INC) { expr_incdec(0, sym); }
+    else if (sym == SYM_DEC) { expr_incdec(0, sym); }
+    else if (sym != SYM_ID) { error("stmt: expected identifier"); }
+    else if (sym == '(') { do_call(sym_id, 1); }
+    else if (sym == '[') { expr_array(); }
+    else if (sym == '=') { next_sym(); expr_assign(sym_id); }
+    else if (sym == SYM_INC) { expr_incdec(sym_id, sym); }
+    else if (sym == SYM_DEC) { expr_incdec(sym_id, sym); }
+    else if (sym == SYM_INTVAL) { expr_num(int_val); }
+    return 0;
+}
+
+int paren_expr() {
+    expect_next('(', "(");
+    if (expr() == -1) { return -1; }
+    return expect_sym(')', ")");
+}
+
+int if_stmt() {
+    printf("-if_stmt-");
+    if (paren_expr() == -1) { return -1; }
+    if (stmt_block() == -1) { return -1; }
+    return 0;
+}
+
+int return_stmt() {
+    printf("-return_stmt-");
+    return 0;
+}
+
+int while_stmt() {
+    printf("-while_stmt-");
+    if (paren_expr() == -1) { return -1; }
+    if (stmt_block() == -1) { return -1; }
+    return 0;
+}
+    
+int statement() {
+    if (sym == ';') { next_sym(); return 0; }
+    else if (sym == SYM_EOI) { return error("unexpected end of input"); }
+    else if (sym == SYM_INT) { return do_def(SYM_INT); }
+    else if (sym == SYM_CHAR) { return do_def(SYM_CHAR); }
+    else if (sym == SYM_VOID) { return do_def(SYM_VOID); }
+    else if (sym == SYM_WHILE) { return while_stmt(); }
+    else if (sym == SYM_IF) { return if_stmt(); }
+    else if (sym == SYM_RETURN) { return return_stmt(); }
+    return expr();
+}
+
+int stmt_block() {
+    if (expect_sym('{', "{") == -1) { return -1; }
+    while (err_no == 0 && sym != '}') {
+        if (statement() == -1) { return -1; }
+    }
+    next_sym(); // Skip the closing '}'
+    return 0;
+}
+
+int def_array_sz() {
+    if (sym != SYM_INTVAL) { return err_expected("a number"); }
     int array_size = int_val;
-    if (!expect_next(']', "]")) { return -1; }
     if (array_size <= 0) {
         printf("-expected a number > 0-\n");
         return -1;
     }
+    if (!expect_next(']', "]")) { return -1; }
     return array_size;
 }
 
-int do_function() {
-    next_sym();
-    if (sym != ')') { return err_expected(")"); }
-    next_sym();
-    if (sym != '{') { return err_expected("{"); }
-    next_sym();
-    if (statement() == -1) { return -1; }
-    if (sym != '}') { return err_expected("}"); }
-    next_sym();
-    return 0;
+int def_function() {
+    printf("def function ...\n");
+    if (expect_sym(')', ")") == -1) { return -1; }
+    return stmt_block();
 }
 
 int do_def(int type) {
     printf("type (%d): ", type);
+    if (type == SYM_VOID) { return error("void not supported"); }
     int is_done = 0;
     char identifier[64];
-    while (!is_done) {
+    while (!is_done && !err_no) {
         int is_pointer = 0;
         next_sym();
         if (sym == '*') {
-            if (type == SYM_VOID) { return error("void pointer not allowed"); }
             is_pointer = 1;
             next_sym();
         }
         if (sym != SYM_ID) {
             return err_expected("identifier");
         }
-        strcpy(identifier, sym_str);
+        strcpy(identifier, sym_id);
         printf("%s%s, ", identifier, is_pointer ? ", (pointer)" : "");
         next_sym();
         if (sym == '(') {
-            printf("function ...\n");
-            return do_function();
+            next_sym(); // Skip the '('
+            return def_function();
         }
-        if (type == SYM_VOID) { return error("void variable not allowed"); }
         printf("variable");
         if (sym == '[') {
-            int array_size = do_array();
+            next_sym(); // Skip the '['
+            int array_size = def_array_sz();
             if (array_size == -1) { return error("invalid array size"); }
             printf(" [array %d]", array_size);
-            next_sym();
+            // next_sym();
         }
         printf("\n");
         if (sym == ';') {
@@ -255,7 +389,7 @@ int do_def(int type) {
 
 void parse() {
     next_sym();
-    while (1) {
+    while (err_no == 0) {
         if (sym == SYM_EOI) { return; }
         if (sym == SYM_INT)  { do_def(sym); }
         else if (sym == SYM_CHAR) { do_def(sym); }
@@ -282,9 +416,10 @@ void output() {
 int main(int argc, char *argv[]) {
     if (argc>1) { input_fp = fopen(argv[1], "rt"); }
     else { input_fp = fopen("test.tc", "rt"); }
-    parse();
-    generate();
-    output();
+    err_no = 0;
+    parse();     if (err_no) { return err_no; }
+    generate();  if (err_no) { return err_no; }
+    output();    if (err_no) { return err_no; }
     printf("\n");
 
     return 0;

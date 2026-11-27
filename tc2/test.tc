@@ -6,14 +6,23 @@ char *p, str[32], *pstr[10], ch;
 // 	return items[0];
 // }
 
-void func1() {}
+int func1() {}
 
 char *str1() {}
 
+int int1() {}
+
 int main() {
-	int i;
-	set_first(values, 17);
+	int i, j;
+	func1();
+	str1();
+	i = int1();
+	++i;
+	j--;
+	i = 100;
+	j = 200;
 	i = 100*1000000;
+	set_first(values, 17);
 	// while (i) { i--; }
 	return 0;
 }
